@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tasks/{taskId} {
+      // Users can read only their own tasks
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+
+      // Users can create tasks only for their own uid
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+
+      // Users can update/delete only their own tasks
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+  }
+}
+
